@@ -1,85 +1,77 @@
 # Dog Grooming Queue
 
-Appointment queue system for a dog grooming business. Customers register, book grooming sessions, and see a shared dashboard of all appointments with automatic loyalty discounts.
+Appointment management system for a dog grooming business.  
+Customers can sign up, book grooming sessions, and view a shared queue with automatic loyalty pricing.
 
-## Tech Stack
+## Stack
 
-**Backend:** ASP.NET Core 10, C#, Clean Architecture, Entity Framework Core, SQL Server  
-**Frontend:** React 19, TypeScript, Vite, TanStack Query, React Router  
-**Auth:** JWT + bcrypt  
-**Docs:** Swagger/OpenAPI at `/swagger` (dev only)
+- **Backend** — ASP.NET Core 10, C#, Entity Framework Core, SQL Server  
+- **Frontend** — React 19, TypeScript, Vite  
+- **Auth** — JWT tokens + bcrypt hashing  
 
-## Project Structure
+## How to run
 
-```
-src/
-  DogGroomingQueue.Api/            → Controllers, middleware, Program.cs
-  DogGroomingQueue.Application/    → Services, DTOs, validation, exceptions
-  DogGroomingQueue.Domain/         → Entities and interfaces (zero dependencies)
-  DogGroomingQueue.Infrastructure/ → EF Core, repositories, SQL scripts
-tests/
-  DogGroomingQueue.Tests/          → Unit tests (xUnit + Moq)
-frontend/                          → React SPA
-scripts/                           → DB setup & seed scripts
-```
+You'll need: .NET 10 SDK, Node.js 20+, SQL Server (any edition).
 
-## Setup
-
-**Prerequisites:** .NET 10 SDK, Node.js 20+, SQL Server (any edition)
+**1. Database**
 
 ```powershell
-# 1. Create the database
 .\scripts\setup-db.ps1
+```
 
-# 2. Start the backend
-cd src/DogGroomingQueue.Api
+> If you're using a named instance like `.\SQLEXPRESS`, pass it: `.\scripts\setup-db.ps1 -Server ".\SQLEXPRESS"`
+
+**2. Backend** (new terminal)
+
+```
+cd src\DogGroomingQueue.Api
 dotnet run --launch-profile https
+```
 
-# 3. Start the frontend (separate terminal)
+API runs on `http://localhost:5029`. Swagger at `https://localhost:7226/swagger`.
+
+**3. Frontend** (new terminal)
+
+```
 cd frontend
 npm install
 npm run dev
 ```
 
-Frontend runs on `http://localhost:5173`, API on `http://localhost:5029`.
+Opens on `http://localhost:5173`.
 
-### Demo Data (optional)
-
-With the backend running:
+**4. Seed test data** (optional, backend must be running)
 
 ```powershell
 .\scripts\seed-demo-data.ps1
 ```
 
-Creates 4 users with appointments. Dana has 4+ past appointments so her loyalty discount kicks in.
-
-| User | Password | Notes |
-|------|----------|-------|
-| dana | Dana1234 | 10% loyalty discount |
-| yoav | Yoav1234 | — |
-| noa | Noa12345 | — |
-| ofek | Ofek1234 | — |
+Creates a few users with appointments. Log in as `dana` / `Dana1234` to see the loyalty discount in action.
 
 ## Tests
 
-```bash
-dotnet test        # 15 unit tests — discount logic, ownership, same-day deletion
-npm run build      # frontend type-check + build (from /frontend)
+```
+dotnet test
 ```
 
-## Design Decisions
+15 unit tests covering discount logic, ownership rules, and deletion constraints.
 
-**SQL VIEW for pricing** — `vw_AppointmentDetails` calculates the loyalty discount inline. Every consumer (list, detail popup) gets consistent pricing without duplicating logic in the app layer.
+## Architecture
 
-**Stored procedure for deletion** — `sp_DeleteAppointment` enforces ownership, same-day, and past-date rules at the DB level. Even if the app has a bug, the database won't allow invalid deletes.
+The backend follows clean architecture with 4 layers:
 
-**Clean Architecture** — Domain layer has zero external references. Business logic in Application is testable with mocked repositories. Controllers are thin (no logic, just delegation).
+- **Domain** — entities and interfaces, no external dependencies  
+- **Application** — business logic, validation, DTOs  
+- **Infrastructure** — EF Core, repositories, SQL scripts  
+- **Api** — controllers (thin), middleware, DI wiring  
 
-**TanStack Query** — Handles caching, background refetch on window focus, and automatic cache invalidation after mutations. No manual state management needed.
+Key SQL objects:
+- `vw_AppointmentDetails` — a VIEW that joins tables and calculates loyalty discounts on-read  
+- `sp_DeleteAppointment` — a stored procedure that enforces deletion rules at the DB level  
 
-## Business Rules
+## Notes
 
+- Discount kicks in after 3+ past appointments (10% off all future bookings)
 - Users can only edit/delete their own appointments
-- Can't delete appointments scheduled for today or in the past
-- More than 3 past appointments → 10% loyalty discount on all future bookings
-- Discount calculated on-read (SQL VIEW), no background jobs
+- Same-day and past appointments can't be deleted
+- The frontend uses TanStack Query for caching and auto-refetch
