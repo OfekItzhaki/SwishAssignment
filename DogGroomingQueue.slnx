@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DogGroomingQueue.Api/DogGroomingQueue.Api.csproj" />
+    <Project Path="src/DogGroomingQueue.Application/DogGroomingQueue.Application.csproj" />
+    <Project Path="src/DogGroomingQueue.Domain/DogGroomingQueue.Domain.csproj" />
+    <Project Path="src/DogGroomingQueue.Infrastructure/DogGroomingQueue.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DogGroomingQueue.Tests/DogGroomingQueue.Tests.csproj" />
+  </Folder>
+</Solution>

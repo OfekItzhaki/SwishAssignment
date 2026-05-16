@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+*.local
+appsettings.*.local.json
+
+# Logs
+*.log
+
+# Kiro spec tool (planning only, not part of deliverable)
+.kiro/
