@@ -1,0 +1,25 @@
+CREATE TABLE Users (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Username NVARCHAR(50) NOT NULL UNIQUE,
+    PasswordHash NVARCHAR(255) NOT NULL,
+    FirstName NVARCHAR(50) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE TABLE HaircutTypes (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(50) NOT NULL,
+    DurationMinutes INT NOT NULL CHECK (DurationMinutes BETWEEN 15 AND 180),
+    BasePriceILS DECIMAL(10,2) NOT NULL CHECK (BasePriceILS BETWEEN 1 AND 10000)
+);
+
+CREATE TABLE Appointments (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerId INT NOT NULL FOREIGN KEY REFERENCES Users(Id),
+    HaircutTypeId INT NOT NULL FOREIGN KEY REFERENCES HaircutTypes(Id),
+    ScheduledAt DATETIME2 NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE INDEX IX_Appointments_CustomerId ON Appointments(CustomerId);
+CREATE INDEX IX_Appointments_ScheduledAt ON Appointments(ScheduledAt);
